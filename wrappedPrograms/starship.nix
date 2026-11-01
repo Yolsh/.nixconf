@@ -54,7 +54,7 @@
                 format = "[ $symbol$branch(:$remote_branch)]($style)";
             };
             git_status = {
-                format = "[\[$all_status$ahead_behind\] ]($style)";
+                format = "[\\[$all_status$ahead_behind\\] ]($style)";
                 style = "fg:bold white bg:purp_d";
             };
             os = {
@@ -68,9 +68,6 @@
             character = {
                 success_symbol = "[](bold green)";
                 error_symbol = "[](bold red)";
-            };
-            ocaml = {
-                style = "bg:purp_l fg:bold yellow";
             };
         };
     };

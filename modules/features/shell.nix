@@ -8,8 +8,6 @@
                 package = selfpkgs.fish;
             };
 
-            bash.interactiveShellInit = "exec fish";
-
             starship = {
                 enable = true;
                 package = selfpkgs.starship;
@@ -24,6 +22,7 @@
             eza
             unzip
             fzf
+            ripgrep
         ];
     };
 }

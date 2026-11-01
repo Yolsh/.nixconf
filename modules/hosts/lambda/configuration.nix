@@ -25,6 +25,8 @@
         boot.loader.systemd-boot.enable = true;
         boot.loader.efi.canTouchEfiVariables = true;
 
+        hardware.facetimehd.enable = true;
+
         networking.hostName = "nixos";
         # networking.wireless.enable = true;
         networking.networkmanager.enable = true;
@@ -73,15 +75,15 @@
                 cryptography
                 pillow
                 pycryptodome
-		requests
-		jupyterlab
-		notebook
-		matplotlib
-		ipykernel
-		pip
-		numpy
-		pandas
-		scikit-learn
+        		requests
+		        jupyterlab
+		        notebook
+		        matplotlib
+		        ipykernel
+		        pip
+	        	numpy
+		        pandas
+    		    scikit-learn
             ]))
         ];
         

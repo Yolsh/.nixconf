@@ -22,7 +22,9 @@
                 directories = [
                     ".nixconf"
                     ".config/zen" # this config eventually be merged to this repo
+                    ".tmux/resurrect"
                     "Documents"
+                    ".nvim/undo"
                 ];
             };
         };

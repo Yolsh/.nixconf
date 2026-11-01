@@ -14,6 +14,10 @@
         environment.systemPackages = [
             selfpkgs.ghostty
             inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+            pkgs.wl-clipboard
+            pkgs.whatsapp-electron
+            pkgs.teams-for-linux
+            pkgs.discord
         ];
 
         fonts.packages = with pkgs; [
@@ -40,7 +44,16 @@
             LC_TIME = "en_GB.UTF-8";
         };
 
-        services.upower.enable = true;
+        services = {
+            upower.enable = true;
+            keyd = {
+                enable = true;
+                keyboards.default = {
+                    ids = [ "*" ];
+                    settings.main.capslock = "overload(control, esc)";
+                };
+            };
+        };
 
         security.polkit.enable = true;
 

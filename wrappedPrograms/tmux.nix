@@ -19,9 +19,18 @@
         configBefore = ''
             set -g status-position top
             set -g @tmux-gruvbox 'dark'
+            
+            set -g @continuum-restore 'on'
+            set -g @continuum-save-interval '5'
+
+            
+            set -g @resurrect-strategy-nvim 'session'
+            set -g @resurrect-capture-pane-contents 'off'
         '';
-        plugins = with pkgs; [
-            tmuxPlugins.gruvbox
+        plugins = with pkgs.tmuxPlugins; [
+            gruvbox
+            resurrect
+            continuum
         ];
     };
 }

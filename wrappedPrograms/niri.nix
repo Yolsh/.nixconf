@@ -14,7 +14,6 @@
 						xkb = {
 							layout = "us";
 							variant = "mac";
-							options = "ctrl:nocaps";
 						};
 						numlock = _:{};
 					};

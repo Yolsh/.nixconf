@@ -1,4 +1,4 @@
-{ self, inputs, ... }: {
+{inputs, ... }: {
     flake.nixosModules.yolsh = { pkgs, config, ... }: {
         imports = [
             inputs.hjem.nixosModules.default
@@ -8,7 +8,7 @@
             isNormalUser = true;
             description = "Josh";
             hashedPasswordFile = "/persistent/passwd";
-            extraGroups = [ "networkmanager" "wheel" ];
+            extraGroups = [ "networkmanager" "wheel" "video" ];
         };
 
         hjem = {
@@ -19,7 +19,14 @@
             users.yolsh = {
                 directory = "/home/yolsh";
                 user = "yolsh";
-
+                files.".bashrc".text = ''
+                    source ${config.hjem.users.yolsh.environment.loadEnv}
+                    exec fish
+                '';
+                environment.sessionVariables = {
+                    FZF_DEFAULT_COMMAND = "rg --files";
+                    FZF_DEFAULT_OPS = "-m";
+                };
                 rum = {
                     programs = {
                         git = {
