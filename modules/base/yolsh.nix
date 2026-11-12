@@ -31,9 +31,14 @@
                     programs = {
                         git = {
                             enable = true;
-                            settings.user = {
-                                email = "joshapplebysmith@gmail.com";
-                                name = "yolsh";
+                            settings = {
+                                user = {
+                                    email = "joshapplebysmith@gmail.com";
+                                    name = "yolsh";
+                                };
+                                credential.helper = [
+                                    "!gh auth git-credential"
+                                ];
                             };
                         };
                     };

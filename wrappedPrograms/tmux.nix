@@ -16,6 +16,7 @@
     flake.wrappersModules.tmux = { pkgs, ... }: {
         baseIndex = 1;
         prefix = "C-s";
+        shell = "${pkgs.bash}/bin/bash";
         configBefore = ''
             set -g status-position top
             set -g @tmux-gruvbox 'dark'

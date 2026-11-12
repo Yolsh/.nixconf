@@ -1,4 +1,4 @@
-{ lib, ... }: let
+{ pkgs, lib, ... }: let
     inherit (lib.generators) mkLuaInline;
 in {
     config.vim = {
@@ -11,16 +11,58 @@ in {
         lsp = {
             enable = true;
             mappings = {
-                goToDefinition = "<leader>gd";
+                goToDefinition = "<leader>ld";
+                codeAction = "<leader>la";
             };
         };
 
         diagnostics = {
             enable = true;
             config = {
-                virtual_lines = {
-                    current_line = true;
-                };
+                signs.text = mkLuaInline ''
+                {
+                    [vim.diagnostic.severity.ERROR] = "󰅚",
+                    [vim.diagnostic.severity.WARN] = "󰀪",
+                    [vim.diagnostic.severity.INFO] = "»",
+                    [vim.diagnostic.severity.HINT] = "⚑",
+                }
+                '';
+            };
+        };
+
+        autocmds = [
+            {
+                event = [ "CursorHold" ];
+                callback = mkLuaInline ''
+                        function()
+                            vim.diagnostic.open_float(nil, {
+                                focus = false,
+                                scope = "cursor",
+                                border = "rounded",
+                                source = "if_many",
+                            })
+                        end
+                '';
+            }
+        ];
+
+        startPlugins = [
+            pkgs.vimPlugins.vimtex
+        ];
+
+        globals = {
+            vimtex_view_method = "zathura";
+            vimtex_compiler_method = "latexmk";
+            vimtex_compiler_latexmk = {
+                build_dir = "";
+                callback = 1;
+                continuous = 1;
+                executable = "latexmk";
+                options = [
+                    "-pdf"
+                    "-interaction=nonstopmode"
+                    "-synctex=1"
+                ];
             };
         };
 
@@ -37,7 +79,9 @@ in {
             python.enable = true;
             make.enable = true;
             clang.enable = true;
-
+            json.enable = true;
+            haskell.enable = true;
+            tex.enable = true;
         };
 
         opts = {
@@ -55,8 +99,7 @@ in {
             enable = true;
             mappings = {
                 findFiles = "<leader>ff";
-                gitFiles = "<leader>fg";
-                findProjects = "<leader>fp";
+                liveGrep = "<leader>fg";
             };
         };
 
@@ -112,7 +155,7 @@ in {
             {
                 key = "K";
                 mode = "v";
-                action = ":m <-2<CR>gv=gv";
+                action = ":m '<-2<CR>gv=gv";
                 desc = "move text up in visual mode (auto tab)";
             }
 

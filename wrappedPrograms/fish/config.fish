@@ -7,5 +7,6 @@ alias cd="z"
 alias cdi="zi"
 alias vim="nvim"
 
+devenv hook fish | source
 zoxide init fish | source
 starship init fish | source
