@@ -1,5 +1,20 @@
 { pkgs, lib, ... }: let
     inherit (lib.generators) mkLuaInline;
+    
+    texlive = pkgs.texlive.override {
+        python3 = pkgs.python313;
+    };
+
+    pdfreaderpkg = pkgs.vimUtils.buildVimPlugin {
+        name = "pdfreader.nvim";
+        src = pkgs.fetchFromGitHub {
+            owner = "r-pletnev";
+            repo = "pdfreader.nvim";
+            rev = "main";
+            hash = "sha256-kvedUdaDvdJkfD7cG1AaezYWEeq9WNyui0EjBu/SrRQ=";
+        };
+        doCheck = false;
+    };
 in {
     config.vim = {
         theme = {
@@ -13,6 +28,23 @@ in {
             mappings = {
                 goToDefinition = "<leader>ld";
                 codeAction = "<leader>la";
+            };
+        };
+
+        extraPackages = [
+            (texlive.combine {
+                inherit (texlive) scheme-full;
+                inherit (texlive) minted;
+            })
+            pkgs.imagemagick
+            pkgs.ghostscript
+            pkgs.poppler-utils
+        ];
+
+        extraPlugins = {
+            pdfreader = {
+                package = pdfreaderpkg;
+                setup = "require('pdfreader').setup()";
             };
         };
 
@@ -34,14 +66,48 @@ in {
             {
                 event = [ "CursorHold" ];
                 callback = mkLuaInline ''
-                        function()
-                            vim.diagnostic.open_float(nil, {
-                                focus = false,
-                                scope = "cursor",
-                                border = "rounded",
-                                source = "if_many",
-                            })
+                    function()
+                        vim.diagnostic.open_float(nil, {
+                            focus = false,
+                            scope = "cursor",
+                            border = "rounded",
+                            source = "if_many",
+                        })
+                    end
+                '';
+            }
+
+            {
+                event = [ "User" ];
+                pattern = [ "VimtexEventCompileSuccess" ];
+                callback = mkLuaInline ''
+                    function()
+                        local source_win = vim.api.nvim_get_current_win()
+                        print("working here!")
+                        local pdf = vim.fn.expand("%:p:r") .. ".pdf"
+                        if vim.fn.filereadable(pdf) == 0 then
+                            return
                         end
+                        local pdf_buf = vim.fn.bufnr(pdf)
+                        local pdf_win = nil
+                        if pdf_buf ~= -1 then
+                            local wins = vim.fn.win_findbuf(pdf_buf)
+                            if #wins > 0 then
+                                pdf_win = wins[1]
+                            end
+                        end
+                        if not pdf_win then
+                            vim.cmd("botright vsplit" .. vim.fn.fnameescape(pdf))
+                            pdf_win = vim.api.nvim_get_current_win()
+                            pdf_buf = vim.api.nvim_get_current_buf()
+                        end
+                        vim.api.nvim_buf_call(pdf_buf, function()
+                            vim.cmd("PDFReader redrawPage")
+                        end)
+                        if vim.api.nvim_win_is_valid(source_win) then
+                            vim.api.nvim_set_current_win(source_win)
+                        end
+                    end
                 '';
             }
         ];
@@ -51,7 +117,7 @@ in {
         ];
 
         globals = {
-            vimtex_view_method = "zathura";
+            vimtex_view_enabled = 0;
             vimtex_compiler_method = "latexmk";
             vimtex_compiler_latexmk = {
                 build_dir = "";
@@ -60,6 +126,7 @@ in {
                 executable = "latexmk";
                 options = [
                     "-pdf"
+                    "-shell-escape"
                     "-interaction=nonstopmode"
                     "-synctex=1"
                 ];
@@ -115,7 +182,34 @@ in {
             };
         };
 
-        utility.undotree.enable = true;
+        utility = {
+            undotree.enable = true;
+            snacks-nvim = {
+                enable = true;
+                setupOpts = {
+                    image = {
+                        enabled = true;
+                        formats = [
+                            "png"
+                            "jpg"
+                            "jpeg"
+                            "gif"
+                            "bmp"
+                            "webp"
+                            "tiff"
+                            "heic"
+                            "avif"
+                            "mp4"
+                            "mov"
+                            "avi"
+                            "mkv"
+                            "webm"
+                        ];
+                    };
+                };
+            };
+        };
+
         undoFile = {
             enable = true;
             path = mkLuaInline "os.getenv('HOME') .. '/.nvim/undo'";

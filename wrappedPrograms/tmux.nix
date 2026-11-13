@@ -17,6 +17,7 @@
         baseIndex = 1;
         prefix = "C-s";
         shell = "${pkgs.bash}/bin/bash";
+        allowPassthrough = true;
         configBefore = ''
             set -g status-position top
             set -g @tmux-gruvbox 'dark'

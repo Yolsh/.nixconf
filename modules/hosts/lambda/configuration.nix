@@ -1,6 +1,15 @@
 {self, inputs, ... }: {
     flake.nixosConfigurations.lambda = inputs.nixpkgs.lib.nixosSystem {
+        specialArgs = { 
+            inherit inputs self;
+        };
+
         modules = [
+            {
+                nixpkgs.overlays = [
+                    self.overlays.default
+                ];
+            }
             self.nixosModules.hostLambda
         ];
     };
@@ -70,6 +79,8 @@
 
         environment.systemPackages = with pkgs; [
             wget
+            pdftui
+
             (python3.withPackages(pypkgs: with pypkgs; [
                 beautifulsoup4
                 cryptography
