@@ -38,7 +38,7 @@
 
     outputs = inputs: let
         overlay = final: prev: {
-            pdftui = final.callPackage ./pkgs/pdftui.nix {};
+            pdftui = prev.callPackage ./pkgs/_pdftui.nix {};
         };
 
         inherit (inputs.nixpkgs) lib;
