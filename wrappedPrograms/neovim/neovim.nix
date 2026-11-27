@@ -3,7 +3,7 @@
         nvim-config = inputs.nvf.lib.neovimConfiguration {
             inherit pkgs;
             modules = [
-                ./_nvim-config.nix
+                self.nvim-conf
             ];
         };
     in {

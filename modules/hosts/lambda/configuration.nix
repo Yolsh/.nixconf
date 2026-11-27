@@ -1,27 +1,15 @@
 {self, inputs, ... }: {
     flake.nixosConfigurations.lambda = inputs.nixpkgs.lib.nixosSystem {
-        specialArgs = { 
-            inherit inputs self;
-        };
-
         modules = [
-            {
-                nixpkgs.overlays = [
-                    self.overlays.default
-                ];
-            }
             self.nixosModules.hostLambda
         ];
     };
 
-    flake.nixosModules.hostLambda = { config, pkgs, ... }: {
+    flake.nixosModules.hostLambda = { config, pkgs, lib, ... }: {
         imports = [
             self.nixosModules.desktop
-            self.nixosModules.shell
             self.nixosModules.dev
-            self.nixosModules.neovim
             self.nixosModules.yolsh
-            self.nixosModules.tmux
 
             # disk partitions and preservation
             inputs.disko.nixosModules.disko
@@ -36,12 +24,16 @@
 
         hardware.facetimehd.enable = true;
 
-        networking.hostName = "nixos";
-        # networking.wireless.enable = true;
+        nixpkgs.config.allowInsecurePredicate = pkg: builtins.elem (lib.getName pkg) [
+            "broadcom-sta"
+        ];
+
+        networking.hostName = "lambda";
+        networking.wireless.enable = true;
         networking.networkmanager.enable = true;
 
-        services.displayManager.gdm.enable = true;
-        services.desktopManager.gnome.enable = true;
+        services.displayManager.gdm.enable = true; # gnome is going
+        services.tailscale.enable = true;
 
         services.xserver.xkb = {
             layout = "us";
@@ -50,7 +42,6 @@
         console.keyMap = "uk";
         services.printing.enable = true;
 
-        services.pulseaudio.enable = false;
         security.rtkit.enable = true;
         services.pipewire = {
             enable = true;
@@ -60,9 +51,6 @@
             # If you want to use JACK applications, uncomment this
             # jack.enable = true;
         };
-
-        # Enable touchpad support (enabled default in most desktopManager).
-        # services.libinput.enable = true;
 
         programs = {
             vscode = {
@@ -79,7 +67,7 @@
 
         environment.systemPackages = with pkgs; [
             wget
-            pdftui
+            tdf
 
             (python3.withPackages(pypkgs: with pypkgs; [
                 beautifulsoup4
@@ -97,7 +85,7 @@
     		    scikit-learn
             ]))
         ];
-        
+
         nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
         system.stateVersion = "26.05"; # DO NOT CHANGE!!!

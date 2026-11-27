@@ -8,7 +8,7 @@
             isNormalUser = true;
             description = "Josh";
             hashedPasswordFile = "/persistent/passwd";
-            extraGroups = [ "networkmanager" "wheel" "video" ];
+            extraGroups = [ "networkmanager" "wheel" "video" "library" ];
         };
 
         hjem = {
@@ -21,7 +21,6 @@
                 user = "yolsh";
                 files.".bashrc".text = ''
                     source ${config.hjem.users.yolsh.environment.loadEnv}
-                    exec fish
                 '';
                 environment.sessionVariables = {
                     FZF_DEFAULT_COMMAND = "rg --files";

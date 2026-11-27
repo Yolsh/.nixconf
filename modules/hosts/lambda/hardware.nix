@@ -8,7 +8,6 @@
         boot.kernelModules = [ "kvm-intel" ];
         boot.extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ];
 
-        nixpkgs.config.allowInsecurePredicate = pkg: builtins.elem (lib.getName pkg) [ "broadcom-sta" ];
         boot.blacklistedKernelModules = [ "b43" "bcma" "ssb" "brcmsmac" ];
         boot.initrd.systemd.suppressedUnits = [ "systemd-machine-id-commit.service" ];
         systemd.suppressedSystemUnits = [ "systemd-machine-id-commit.service" ];

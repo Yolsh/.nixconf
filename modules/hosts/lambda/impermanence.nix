@@ -24,6 +24,7 @@
                     ".config/zen" # this config eventually be merged to this repo
                     ".tmux/resurrect"
                     "Documents"
+                    "Pictures"
                     ".nvim/undo"
                 ];
             };

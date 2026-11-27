@@ -37,10 +37,6 @@
     };
 
     outputs = inputs: let
-        overlay = final: prev: {
-            pdftui = prev.callPackage ./pkgs/_pdftui.nix {};
-        };
-
         inherit (inputs.nixpkgs) lib;
         inherit (lib.fileset) toList fileFilter;
 
@@ -56,6 +52,5 @@
     in
         mkFlake {
             imports = importTree ./.;
-            flake.overlays.default = overlay;
         };
 }

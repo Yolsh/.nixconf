@@ -1,33 +1,38 @@
 { self, inputs, ... }: {
     flake.nixosModules.desktop = { pkgs, ... }: let
-        selfpkgs = self.packages."${pkgs.system}";
+        selfpkgs = self.packages."${pkgs.stdenv.hostPlatform.system}";
     in {
         imports = [
-            #self.nixosModules.gtk
-            #self.nixosModules.pipewire
+            self.nixosModules.gtk
             #zen
         ];
 
-        programs.niri.enable = true;
-        programs.niri.package = selfpkgs.niri;
+        programs = {
+            niri = {
+                enable = true;
+                package = selfpkgs.niri;
+                useNautilus = true;
+            };
+        };
 
-        environment.systemPackages = [
-            selfpkgs.ghostty
+        environment.systemPackages = with pkgs; [
+            selfpkgs.terminal
             inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
-            pkgs.wl-clipboard
-            pkgs.whatsapp-electron
-            pkgs.teams-for-linux
-            pkgs.discord
+            wl-clipboard
+            whatsapp-electron
+            teams-for-linux
+            discord
+            nautilus
         ];
 
-        fonts.packages = with pkgs; [
-            nerd-fonts.jetbrains-mono
-        ];
+        fonts = {
+            packages = with pkgs; [ nerd-fonts.jetbrains-mono ];
 
-        fonts.fontconfig.defaultFonts = {
-            serif = ["JetBrainsMono Nerd Font"];
-            sansSerif = ["JetBrainsMono Nerd Font"];
-            monospace = ["JetBrainsMono Nerd Font"];
+            fontconfig.defaultFonts = {
+                serif = ["JetBrainsMono Nerd Font"];
+                sansSerif = ["JetBrainsMono Nerd Font"];
+                monospace = ["JetBrainsMono Nerd Font"];
+            };
         };
 
         time.timeZone = "Europe/London";
@@ -46,6 +51,13 @@
 
         services = {
             upower.enable = true;
+            power-profiles-daemon.enable = true;
+
+            udisks2.enable = true;
+            gnome.sushi.enable = true;
+            gvfs.enable = true;
+            devmon.enable = true;
+
             keyd = {
                 enable = true;
                 keyboards.default = {

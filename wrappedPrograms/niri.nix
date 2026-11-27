@@ -25,6 +25,11 @@
 					focus-follows-mouse = _:{ max-scroll-amount = "0%"; };
 				};
 
+                cursor = {
+                    xcursor-theme = "Capitaine Cursors (Gruvbox)";
+                    xcursor-size = 24;
+                };
+
 				gestures.hot-corners.off = _:{};
 				
 				layout = {
@@ -52,6 +57,12 @@
 					color = "#0007";
 					};
 				};
+                window-rules = [
+                    {
+                        geometry-corner-radius = 12;
+                        clip-to-geometry = true;
+                    }
+                ];
 				xwayland-satellite.path = lib.getExe config.pkgs.xwayland-satellite;
 				spawn-at-startup = [
 					(noctaliaExe)
@@ -59,7 +70,6 @@
 				prefer-no-csd = _:{};
 				screenshot-path = "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png";
 				animations.slowdown = 0.65;
-				window-rule = []; # find out how to do this
 				binds = {
 					"Mod+Q".spawn = config.terminal;
 					"Mod+Space".spawn-sh = "${noctaliaExe} msg panel-toggle launcher";

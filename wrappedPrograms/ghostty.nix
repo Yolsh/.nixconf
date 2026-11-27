@@ -1,9 +1,9 @@
 { self, inputs, ... }: {
     perSystem = { pkgs, ... }: {
-        packages.ghostty = inputs.wrapper-modules.wrappers.ghostty.wrap {
+        packages.ghostty = (inputs.wrappers.wrapperModules.ghostty.apply {
             inherit pkgs;
             imports = [ self.wrappersModules.ghostty ];
-        };
+        }).wrapper;
     };
 
     flake.nixosModules.ghostty = { pkgs, lib, ... }: {
@@ -13,11 +13,17 @@
         };
     };
 
-    flake.wrappersModules.ghostty = {
-        settings = {
-            font-family = "JetBrainsMono Nerd Font";
-            theme = "Gruvbox Dark";
-            # command = set this as /bin/bash but need to link in nix store
+    flake.wrappersModules.ghostty = { config, lib, ... }: {
+        options.shell = lib.mkOption {
+            type = lib.types.str;
+            default = "";
+        };
+        config = {
+            settings = {
+                font-family = "JetBrainsMono Nerd Font";
+                theme = "Gruvbox Dark";
+                command = config.shell;
+            };
         };
     };
 }
