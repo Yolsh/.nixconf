@@ -6,14 +6,7 @@
         };
     };
 
-    flake.nixosModules.fish = { pkgs, lib, ... }: {
-        programs.fish = {
-            enable = true;
-            package = self.packages.${pkgs.stdenv.hostPlatform.system}.fish;
-        };
-    };
-
     flake.wrappersModules.fish = {
-        configFile.content = (builtins.readFile ./config.fish); # needs to be linked in as terminal package
+        configFile.content = (builtins.readFile ./config.fish);
     };
 }

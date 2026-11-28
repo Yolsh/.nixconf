@@ -6,10 +6,6 @@
         };
     };
 
-    flake.nixosModules.eza = { pkgs, lib, ... }: {
-        environment.systemPackages = [ self.packages.${pkgs.stdenv.hostPlatform.system}.eza ];
-    };
-
     flake.wrappersModules.eza = { lib, ... }: {
         theme = builtins.fetchurl {
             url = "https://raw.githubusercontent.com/eza-community/eza-themes/main/themes/gruvbox-dark.yml";

@@ -6,13 +6,6 @@
         };
     };
 
-    flake.nixosModules.starship = { pkgs, lib, ... }: {
-        programs.starship = {
-            enable = true;
-            package = self.packages.${pkgs.stdenv.hostPlatform.system}.starship;
-        };
-    };
-
     flake.wrappersModules.starship = {
         settings = {
             "$schema" = "https://starship.rs/config-schema.json";

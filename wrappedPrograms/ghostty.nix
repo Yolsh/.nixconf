@@ -6,13 +6,6 @@
         }).wrapper;
     };
 
-    flake.nixosModules.ghostty = { pkgs, lib, ... }: {
-        programs.ghostty = {
-            enable = true;
-            package = self.packages.${pkgs.stdenv.hostPlatform.system}.ghostty;
-        };
-    };
-
     flake.wrappersModules.ghostty = { config, lib, ... }: {
         options.shell = lib.mkOption {
             type = lib.types.str;
