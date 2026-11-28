@@ -3,23 +3,25 @@
         packages.editor = let
             launchScript = pkgs.writeShellScript "editor" ''
                 SESSION="dev"
+                TMUX=${self'.packages.tmux}
+                NVIM=${self'.packages.neovim}
 
                 if [ -n "$TMUX"]; then
-                    tmux has-session -t "$SESSION" 2>/dev/null || {
-                        tmux new-session -d -s "$SESSION" -n nvim
-                        tmux send-keys -t "$SESSION:nvim" "nvim" Enter
-                        tmux new-window -t "$SESSION" -n term
+                    $TMUX has-session -t "$SESSION" 2>/dev/null || {
+                        $TMUX new-session -d -s "$SESSION" -n nvim
+                        $TMUX send-keys -t "$SESSION:nvim" "$NVIM ." Enter
+                        $TMUX new-window -t "$SESSION" -n term
                     }
-                    tmux switch-client -t "$SESSION:nvim"
+                    $TMUX switch-client -t "$SESSION:nvim"
                 else
-                    tmux new-session -d -s "$SESSION" -n nvim
-                    tmux send-keys -t "$SESSION:nvim" "nvim" Enter
-                    tmux new-window -t "$SESSION" -n term
-                    tmux select-window -t "$SESSION:nvim"
-                    tmux attach-session -t "$SESSION"
+                    $TMUX new-session -d -s "$SESSION" -n nvim
+                    $TMUX send-keys -t "$SESSION:nvim" "$NVIM ." Enter
+                    $TMUX new-window -t "$SESSION" -n term
+                    $TMUX select-window -t "$SESSION:nvim"
+                    $TMUX attach-session -t "$SESSION"
                 fi
             '';
-        in (inputs.wrappers.lib.wrapModule ({
+        in inputs.wrappers.lib.wrapPackage {
             inherit pkgs;
             package = pkgs.symlinkJoin {
                 name = "editor";
@@ -28,8 +30,9 @@
                     tmux
                 ];
             };
-            exePath = "${launchScript}";
-        })).wrapper;
+            exePath = launchScript;
+            env.EDITOR = lib.getExe self'.packages.neovim;
+        };
 
         packages.terminal = (inputs.wrappers.wrapperModules.ghostty.apply {
             inherit pkgs;
